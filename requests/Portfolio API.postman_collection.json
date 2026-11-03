@@ -1,0 +1,397 @@
+{
+  "info": {
+    "_postman_id": "bd21113a-1bc5-49c5-b922-9ae62d069ac1",
+    "name": "COMP229 Portfolio API",
+    "description": "Assignment 2 API CRUD and JWT checks. Run registration and sign-in first, then each resource's requests in order.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "testEmail", "value": "" },
+    { "key": "token", "value": "" },
+    { "key": "userId", "value": "" },
+    { "key": "contactId", "value": "" },
+    { "key": "projectId", "value": "" },
+    { "key": "projectSlug", "value": "" },
+    { "key": "qualificationId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Authentication and users",
+      "item": [
+        {
+          "name": "Register user",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.collectionVariables.set('testEmail', `student.${Date.now()}@example.com`);"]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('User registered', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('userId', pm.response.json().user._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": { "type": "noauth" },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Portfolio Student\",\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"assignment-test-password\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/users"
+          }
+        },
+        {
+          "name": "Sign in",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Sign-in succeeded', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('token', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": { "type": "noauth" },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"assignment-test-password\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/auth/signin"
+          }
+        },
+        {
+          "name": "Denied user-list request without a token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Unauthenticated request is rejected', () => pm.response.to.have.status(401));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": { "type": "noauth" },
+            "url": "{{baseUrl}}/api/users"
+          }
+        },
+        {
+          "name": "List users (protected)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/users" }
+        },
+        {
+          "name": "Read signed-in user",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/users/{{userId}}" }
+        },
+        {
+          "name": "Update signed-in user",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Portfolio Student Updated\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/users/{{userId}}"
+          }
+        },
+        {
+          "name": "Delete signed-in user",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/users/{{userId}}" }
+        },
+        {
+          "name": "Register cleanup user",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.collectionVariables.set('testEmail', `cleanup.${Date.now()}@example.com`);"]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Cleanup user registered', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('userId', pm.response.json().user._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": { "type": "noauth" },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Cleanup Student\",\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"assignment-test-password\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/users"
+          }
+        },
+        {
+          "name": "Sign in cleanup user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Cleanup sign-in succeeded', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('token', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": { "type": "noauth" },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"assignment-test-password\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/auth/signin"
+          }
+        },
+        {
+          "name": "DESTRUCTIVE - Delete all users (confirmed; disabled by default)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "x-confirm-delete-all", "value": "true" }],
+            "url": "{{baseUrl}}/api/users"
+          },
+          "disabled": true
+        },
+        {
+          "name": "Delete cleanup user",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/users/{{userId}}" }
+        },
+        {
+          "name": "Sign out",
+          "request": { "method": "POST", "url": "{{baseUrl}}/auth/signout" }
+        }
+      ]
+    },
+    {
+      "name": "Contacts",
+      "item": [
+        {
+          "name": "Create contact",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Contact created', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('contactId', pm.response.json()._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Alex\",\n  \"lastname\": \"Example\",\n  \"email\": \"alex@example.com\",\n  \"details\": { \"phone\": \"555-0100\", \"message\": \"Portfolio contact API test\" }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/contacts"
+          }
+        },
+        {
+          "name": "List contacts",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/contacts" }
+        },
+        {
+          "name": "Read contact",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/contacts/{{contactId}}" }
+        },
+        {
+          "name": "Update contact",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Alex Updated\",\n  \"details\": { \"message\": \"Updated API test\" }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/contacts/{{contactId}}"
+          }
+        },
+        {
+          "name": "Delete contact",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/contacts/{{contactId}}" }
+        },
+        {
+          "name": "DESTRUCTIVE - Delete all contacts (disabled by default)",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/contacts" },
+          "disabled": true
+        }
+      ]
+    },
+    {
+      "name": "Projects",
+      "item": [
+        {
+          "name": "Create project",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Project created', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('projectId', pm.response.json()._id);",
+                  "pm.collectionVariables.set('projectSlug', pm.response.json().details.slug);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"API Test Project\",\n  \"firstname\": \"Riasat\",\n  \"lastname\": \"Noor\",\n  \"email\": \"riasatraihan97@gmail.com\",\n  \"completion\": null,\n  \"description\": \"Project created during REST API testing.\",\n  \"details\": { \"slug\": \"api-test-{{$timestamp}}\", \"category\": \"API test\", \"technologies\": [\"React\", \"Express\"] }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/projects"
+          }
+        },
+        {
+          "name": "List projects",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/projects" }
+        },
+        {
+          "name": "Read project",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/projects/{{projectId}}" }
+        },
+        {
+          "name": "Read project by slug",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/projects/slug/{{projectSlug}}" }
+        },
+        {
+          "name": "Update project",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Updated during REST API testing.\",\n  \"details\": { \"category\": \"Updated API test\" }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/projects/{{projectId}}"
+          }
+        },
+        {
+          "name": "Delete project",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/projects/{{projectId}}" }
+        },
+        {
+          "name": "DESTRUCTIVE - Delete all projects (disabled by default)",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/projects" },
+          "disabled": true
+        }
+      ]
+    },
+    {
+      "name": "Qualifications",
+      "item": [
+        {
+          "name": "Create qualification",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Qualification created', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('qualificationId', pm.response.json()._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"API Test Qualification\",\n  \"firstname\": \"Riasat\",\n  \"lastname\": \"Noor\",\n  \"email\": \"riasatraihan97@gmail.com\",\n  \"completion\": null,\n  \"description\": \"Qualification created during REST API testing.\",\n  \"details\": { \"dateLabel\": \"API TEST\", \"institution\": \"Centennial College\", \"icon\": \"code\" }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/qualifications"
+          }
+        },
+        {
+          "name": "List qualifications",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/qualifications" }
+        },
+        {
+          "name": "Read qualification",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/qualifications/{{qualificationId}}" }
+        },
+        {
+          "name": "Update qualification",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Updated during REST API testing.\",\n  \"details\": { \"institution\": \"Updated test institution\" }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/qualifications/{{qualificationId}}"
+          }
+        },
+        {
+          "name": "Delete qualification",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/qualifications/{{qualificationId}}" }
+        },
+        {
+          "name": "DESTRUCTIVE - Delete all qualifications (disabled by default)",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/qualifications" },
+          "disabled": true
+        }
+      ]
+    }
+  ]
+}

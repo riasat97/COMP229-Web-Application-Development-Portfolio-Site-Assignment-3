@@ -1,0 +1,82 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { apiRequest } from '../lib/api'
+
+function toProject(record) {
+  const { details, ...core } = record
+
+  return {
+    ...details,
+    ...core,
+    slug: details?.slug || core._id,
+    category: details?.category || 'PROJECT',
+    image: details?.image || '',
+    technologies: details?.technologies || [],
+  }
+}
+
+function ProjectsPage() {
+  const [projects, setProjects] = useState([])
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    let active = true
+    apiRequest('/api/projects')
+      .then((records) => {
+        if (active) setProjects(records.map(toProject))
+      })
+      .catch((requestError) => {
+        if (active) setError(requestError.message)
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [])
+
+  return (
+    <main className="content-page projects-page">
+      <section className="projects-heading">
+        <p className="terminal-label">$ PROJECTS</p>
+        <h1>Selected <span>work</span></h1>
+        <p>Real products, platforms, and experiments built across frontend, API, and data-driven application work.</p>
+      </section>
+
+      {error && <p className="form-error" role="alert">{error}</p>}
+      {loading && <p className="page-lede" role="status">Loading projects…</p>}
+      {!loading && !error && projects.length === 0 && (
+        <p className="page-lede">No projects are available yet. Configure MongoDB and run the portfolio seed command.</p>
+      )}
+
+      <section className="projects-grid" aria-label="Selected projects">
+        {projects.map((project, index) => (
+          <article className={`project-card project-card-${index + 1}`} key={project._id}>
+            <Link className="project-image-link" to={`/projects/${project.slug}`}>
+              {project.image && <img src={project.image} alt={`${project.title} project preview`} />}
+            </Link>
+            <div className="project-card-content">
+              <div className="project-card-topline">
+                <span>{project.category}</span>
+                <span>{String(index + 1).padStart(2, '0')}</span>
+              </div>
+              <h2><Link to={`/projects/${project.slug}`}>{project.title}</Link></h2>
+              <p>{project.description}</p>
+              <div className="project-card-footer">
+                <div className="project-tags">
+                  {project.technologies.slice(0, 3).map((technology) => <span key={technology}>{technology}</span>)}
+                </div>
+                <Link className="project-arrow" to={`/projects/${project.slug}`} aria-label={`View ${project.title}`}>↗</Link>
+              </div>
+            </div>
+          </article>
+        ))}
+      </section>
+    </main>
+  )
+}
+
+export default ProjectsPage

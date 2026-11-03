@@ -1,0 +1,31 @@
+{
+  "name": "riasat-portfolio-assignment-2",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,client -c blue,green \"npm:dev:api\" \"npm:dev:client\"",
+    "dev:api": "node --watch server.js",
+    "dev:client": "npm run dev --workspace client -- --host 0.0.0.0",
+    "start": "node server.js",
+    "build": "npm run build --workspace client",
+    "seed": "node server/seed.js",
+    "test": "node --test",
+    "check": "node --check server.js"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.6.1",
+    "express": "^5.1.0",
+    "express-jwt": "^8.5.1",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.18.2"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
