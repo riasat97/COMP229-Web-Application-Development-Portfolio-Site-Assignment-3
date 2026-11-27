@@ -8,23 +8,29 @@ function ContactPage() {
   const [submitted, setSubmitted] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
+  const [form, setForm] = useState({
+    firstName: '',
+    lastName: '',
+    phone: '',
+    email: '',
+    message: '',
+  })
 
   async function handleSubmit(event) {
     event.preventDefault()
     setSubmitting(true)
     setError('')
 
-    const formData = new FormData(event.currentTarget)
     try {
-      await apiRequest('/api/contacts', {
+      await apiRequest('/api/contacts/message', {
         method: 'POST',
         body: JSON.stringify({
-          firstname: formData.get('firstName'),
-          lastname: formData.get('lastName'),
-          email: formData.get('email'),
+          firstname: form.firstName,
+          lastname: form.lastName,
+          email: form.email,
           details: {
-            phone: formData.get('phone'),
-            message: formData.get('message'),
+            phone: form.phone,
+            message: form.message,
           },
         }),
       })
@@ -54,11 +60,11 @@ function ContactPage() {
           <Link className="outline-button" to="/about">View my background ↗</Link>
         </aside>
         <form className="contact-form" onSubmit={handleSubmit}>
-          <label>First name<input name="firstName" required /></label>
-          <label>Last name<input name="lastName" required /></label>
-          <label>Contact number<input name="phone" type="tel" required /></label>
-          <label>Email address<input name="email" type="email" required /></label>
-          <label className="contact-message">Message<textarea name="message" rows="6" required /></label>
+          <label>First name<input name="firstName" onChange={(event) => setForm({ ...form, firstName: event.target.value })} required value={form.firstName} /></label>
+          <label>Last name<input name="lastName" onChange={(event) => setForm({ ...form, lastName: event.target.value })} required value={form.lastName} /></label>
+          <label>Contact number<input name="phone" onChange={(event) => setForm({ ...form, phone: event.target.value })} required type="tel" value={form.phone} /></label>
+          <label>Email address<input name="email" onChange={(event) => setForm({ ...form, email: event.target.value })} required type="email" value={form.email} /></label>
+          <label className="contact-message">Message<textarea name="message" onChange={(event) => setForm({ ...form, message: event.target.value })} required rows="6" value={form.message} /></label>
           <button className="filled-button" type="submit" disabled={submitting || submitted}><Icon name="mail" size={17} /> {submitting ? 'Sending…' : submitted ? 'Message sent' : 'Send message ↗'}</button>
           {error && <p className="form-error" role="alert">{error}</p>}
           {submitted && <p className="form-success" role="status">Thanks—the message was saved. Returning you to the Home page.</p>}

@@ -1,28 +1,5 @@
 import User from '../models/user.model.js'
-
-async function create(req, res, next) {
-  try {
-    const user = new User({
-      name: req.body?.name,
-      email: req.body?.email,
-      password: req.body?.password,
-    })
-    await user.save()
-
-    res.status(201).json({
-      message: 'User registered successfully.',
-      user: {
-        _id: user.id,
-        name: user.name,
-        email: user.email,
-        created: user.created,
-        updated: user.updated,
-      },
-    })
-  } catch (error) {
-    next(error)
-  }
-}
+import { signup } from './auth.controller.js'
 
 async function list(req, res, next) {
   try {
@@ -92,4 +69,4 @@ async function removeAll(req, res, next) {
   }
 }
 
-export default { create, list, userById, read, update, remove, removeAll }
+export default { create: signup, list, userById, read, update, remove, removeAll }

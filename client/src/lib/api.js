@@ -10,7 +10,9 @@ export async function apiRequest(path, options = {}) {
 
   const payload = response.status === 204 ? null : await response.json()
   if (!response.ok) {
-    throw new Error(payload?.error || `The request failed (${response.status}).`)
+    const error = new Error(payload?.error || `The request failed (${response.status}).`)
+    error.status = response.status
+    throw error
   }
 
   return payload

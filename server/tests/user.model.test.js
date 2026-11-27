@@ -36,6 +36,18 @@ test('user passwords are salted and hashed before validation completes', async (
   assert.equal(await user.authenticate('incorrect-password'), false)
   assert.equal(Object.hasOwn(user.toJSON(), 'passwordHash'), false)
   assert.equal(Object.hasOwn(user.toJSON(), 'salt'), false)
+  assert.equal(user.role, 'user')
+})
+
+test('only the supported account roles are valid', async () => {
+  const user = new User({
+    name: 'Role Test',
+    email: 'role@example.com',
+    password: 'valid-test-password',
+    role: 'superuser',
+  })
+
+  await assert.rejects(user.validate(), /`superuser` is not a valid enum value for path `role`/)
 })
 
 test('user passwords shorter than eight characters are rejected', async () => {

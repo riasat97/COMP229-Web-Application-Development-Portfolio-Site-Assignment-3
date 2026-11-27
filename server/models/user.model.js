@@ -14,6 +14,7 @@ const userSchema = new mongoose.Schema({
     match: [/.+@.+\..+/, 'Please provide a valid email address.'],
     required: true,
   },
+  role: { type: String, enum: ['user', 'admin'], default: 'user', required: true },
   passwordHash: { type: String, select: false, required: true },
   salt: { type: String, select: false, required: true },
 }, {

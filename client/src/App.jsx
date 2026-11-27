@@ -1,7 +1,10 @@
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { useEffect } from 'react'
+import { AuthProvider } from './auth/AuthContext'
+import { RequireAdmin } from './components/RouteAccess'
 import SiteHeader from './components/SiteHeader'
 import SiteFooter from './components/SiteFooter'
+import AdminPage from './pages/AdminPage'
 import AboutPage from './pages/AboutPage'
 import ContactPage from './pages/ContactPage'
 import EducationPage from './pages/EducationPage'
@@ -9,6 +12,8 @@ import HomePage from './pages/HomePage'
 import ProjectDetailPage from './pages/ProjectDetailPage'
 import ProjectsPage from './pages/ProjectsPage'
 import ServicesPage from './pages/ServicesPage'
+import SignInPage from './pages/SignInPage'
+import SignUpPage from './pages/SignUpPage'
 
 const navigationItems = [
   { label: 'Home', path: '/' },
@@ -30,7 +35,7 @@ function ScrollToTop() {
   return null
 }
 
-function App() {
+function PortfolioApp() {
   return (
     <div className="site-shell">
       <ScrollToTop />
@@ -43,9 +48,20 @@ function App() {
         <Route element={<EducationPage />} path="/education" />
         <Route element={<ServicesPage />} path="/services" />
         <Route element={<ContactPage />} path="/contact" />
+        <Route element={<SignInPage />} path="/signin" />
+        <Route element={<SignUpPage />} path="/signup" />
+        <Route element={<RequireAdmin><AdminPage /></RequireAdmin>} path="/admin" />
       </Routes>
       <SiteFooter />
     </div>
+  )
+}
+
+function App() {
+  return (
+    <AuthProvider>
+      <PortfolioApp />
+    </AuthProvider>
   )
 }
 

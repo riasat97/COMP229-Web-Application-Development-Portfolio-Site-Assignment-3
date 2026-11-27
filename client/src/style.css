@@ -2753,3 +2753,302 @@ html[data-theme='light'] .footer-bottom {
   color: #718079;
   border-color: #d9e4df;
 }
+
+.header-button {
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+}
+
+.header-error {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  padding: 8px 12px;
+  background: #211b1b;
+}
+
+.auth-page {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.managed-form {
+  display: grid;
+  gap: 18px;
+}
+
+.managed-form label {
+  display: grid;
+  gap: 8px;
+  color: #b6c0b9;
+  font-size: 0.78rem;
+}
+
+.managed-form input,
+.managed-form textarea {
+  width: 100%;
+  padding: 12px 14px;
+  color: #e5e9e5;
+  border: 1px solid #343b37;
+  border-radius: 10px;
+  outline: none;
+  background: #171b19;
+  font: inherit;
+  font-size: 0.82rem;
+}
+
+.managed-form input:focus,
+.managed-form textarea:focus {
+  border-color: #83d6a6;
+}
+
+.managed-form button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.auth-form {
+  max-width: 520px;
+  margin: 0 auto 80px;
+  padding: 28px;
+  border: 1px solid #303632;
+  border-radius: 18px;
+  background: #151917;
+}
+
+.auth-form > p {
+  margin: 0;
+  color: #9da69f;
+  font-size: 0.78rem;
+}
+
+.auth-form > p a {
+  color: #83d6a6;
+}
+
+.admin-page {
+  padding-bottom: 80px;
+}
+
+.admin-workspace {
+  display: grid;
+  gap: 20px;
+}
+
+.admin-resource-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.admin-tab,
+.admin-delete-button {
+  padding: 10px 16px;
+  color: #b6c0b9;
+  border: 1px solid #343b37;
+  border-radius: 999px;
+  background: #171b19;
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.admin-tab.active {
+  color: #111;
+  border-color: #83d6a6;
+  background: #83d6a6;
+}
+
+.admin-content-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.85fr) minmax(0, 1.5fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.admin-record-list,
+.admin-editor {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid #303632;
+  border-radius: 16px;
+  background: #151917;
+}
+
+.admin-panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.admin-panel-heading h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.admin-panel-heading .outline-button {
+  padding: 8px 12px;
+}
+
+.admin-record-list ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-record {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid #2d342f;
+  border-radius: 10px;
+}
+
+.admin-record.selected {
+  border-color: #83d6a6;
+}
+
+.admin-record-select {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 5px;
+  padding: 0;
+  color: inherit;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.admin-record-select strong,
+.admin-record-select span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-record-select strong {
+  font-size: 0.75rem;
+}
+
+.admin-record-select span {
+  color: #89938c;
+  font-size: 0.62rem;
+}
+
+.admin-delete-button {
+  padding: 7px 10px;
+  color: #ffaaaa;
+  border-color: #633d3d;
+  font-size: 0.68rem;
+}
+
+.admin-form {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.admin-form .admin-field-wide,
+.admin-form .form-error,
+.admin-form .form-success,
+.admin-form-actions {
+  grid-column: 1 / -1;
+}
+
+.admin-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+html[data-theme='light'] .managed-form label {
+  color: #435149;
+}
+
+html[data-theme='light'] .managed-form input,
+html[data-theme='light'] .managed-form textarea,
+html[data-theme='light'] .auth-form,
+html[data-theme='light'] .admin-record-list,
+html[data-theme='light'] .admin-editor,
+html[data-theme='light'] .admin-tab {
+  color: #28352d;
+  border-color: #d3ded5;
+  background: #fff;
+}
+
+html[data-theme='light'] .admin-tab.active {
+  color: #10251a;
+  border-color: #83d6a6;
+  background: #83d6a6;
+}
+
+html[data-theme='light'] .admin-record {
+  border-color: #dbe3dc;
+}
+
+html[data-theme='light'] .admin-record.selected {
+  border-color: #3a9861;
+}
+
+html[data-theme='light'] .admin-record-select span,
+html[data-theme='light'] .auth-form > p {
+  color: #66746b;
+}
+
+@media (max-width: 900px) {
+  .admin-content-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-record-list,
+  .admin-editor,
+  .auth-form {
+    padding: 16px;
+  }
+
+  .admin-form {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-form .admin-field-wide,
+  .admin-form .form-error,
+  .admin-form .form-success,
+  .admin-form-actions {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 760px) {
+  .header-actions {
+    position: absolute;
+    top: 20px;
+    right: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .header-actions .header-cta {
+    position: static;
+    padding: 9px 11px;
+    font-size: 0.68rem;
+  }
+
+  .header-actions .theme-toggle {
+    width: 34px;
+    height: 34px;
+  }
+
+  .header-booking {
+    display: none;
+  }
+}

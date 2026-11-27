@@ -50,3 +50,27 @@ test('user-list access is denied without a JWT', async () => {
   assert.equal(response.status, 401)
   assert.deepEqual(await response.json(), { error: 'A valid sign-in token is required.' })
 })
+
+test('the current-user endpoint returns null when no session exists', async () => {
+  const response = await fetch(`${baseUrl}/auth/me`)
+
+  assert.equal(response.status, 200)
+  assert.equal(await response.json(), null)
+})
+
+test('portfolio writes require a JWT before role authorization', async () => {
+  const response = await fetch(`${baseUrl}/api/projects`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      title: 'Unauthenticated test',
+      firstname: 'Test',
+      lastname: 'User',
+      email: 'test@example.com',
+      description: 'This request must not be stored.',
+    }),
+  })
+
+  assert.equal(response.status, 401)
+  assert.deepEqual(await response.json(), { error: 'A valid sign-in token is required.' })
+})

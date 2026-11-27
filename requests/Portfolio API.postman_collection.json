@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "bd21113a-1bc5-49c5-b922-9ae62d069ac1",
     "name": "COMP229 Portfolio API",
-    "description": "Assignment 2 API CRUD and JWT checks. Run registration and sign-in first, then each resource's requests in order.",
+    "description": "Assignment 3 CRUD and role-based JWT checks. Register/sign in a regular user to verify 403 write denial, then sign in as Admin to run CRUD requests.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -18,7 +18,11 @@
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:5000" },
     { "key": "testEmail", "value": "" },
+    { "key": "adminEmail", "value": "" },
+    { "key": "adminPassword", "value": "" },
     { "key": "token", "value": "" },
+    { "key": "userToken", "value": "" },
+    { "key": "adminToken", "value": "" },
     { "key": "userId", "value": "" },
     { "key": "contactId", "value": "" },
     { "key": "projectId", "value": "" },
@@ -71,6 +75,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Sign-in succeeded', () => pm.response.to.have.status(200));",
+                  "pm.test('New account has user role', () => pm.expect(pm.response.json().user.role).to.eql('user'));",
+                  "pm.collectionVariables.set('userToken', pm.response.json().token);",
                   "pm.collectionVariables.set('token', pm.response.json().token);"
                 ]
               }
@@ -83,6 +89,56 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"assignment-test-password\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/auth/signin"
+          }
+        },
+        {
+          "name": "Regular user cannot create a project",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Regular user is denied project writes', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"This must be denied\",\n  \"firstname\": \"Portfolio\",\n  \"lastname\": \"Student\",\n  \"email\": \"student@example.com\",\n  \"description\": \"Role check\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/projects"
+          }
+        },
+        {
+          "name": "Sign in administrator",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Administrator sign-in succeeded', () => pm.response.to.have.status(200));",
+                  "pm.test('Signed-in account has admin role', () => pm.expect(pm.response.json().user.role).to.eql('admin'));",
+                  "pm.collectionVariables.set('adminToken', pm.response.json().token);",
+                  "pm.collectionVariables.set('token', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": { "type": "noauth" },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
               "options": { "raw": { "language": "json" } }
             },
             "url": "{{baseUrl}}/auth/signin"
@@ -111,12 +167,26 @@
         },
         {
           "name": "Read signed-in user",
-          "request": { "method": "GET", "url": "{{baseUrl}}/api/users/{{userId}}" }
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{userToken}}", "type": "string" }] },
+            "url": "{{baseUrl}}/api/users/{{userId}}"
+          }
         },
         {
-          "name": "Update signed-in user",
+          "name": "Regular user cannot update account",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Regular user is denied update', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ],
           "request": {
             "method": "PUT",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{userToken}}", "type": "string" }] },
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
@@ -127,8 +197,21 @@
           }
         },
         {
-          "name": "Delete signed-in user",
-          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/users/{{userId}}" }
+          "name": "Regular user cannot delete account",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Regular user is denied deletion', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{userToken}}", "type": "string" }] },
+            "url": "{{baseUrl}}/api/users/{{userId}}"
+          }
         },
         {
           "name": "Register cleanup user",
@@ -172,7 +255,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Cleanup sign-in succeeded', () => pm.response.to.have.status(200));",
-                  "pm.collectionVariables.set('token', pm.response.json().token);"
+                  "pm.collectionVariables.set('userToken', pm.response.json().token);"
                 ]
               }
             }
@@ -200,7 +283,11 @@
         },
         {
           "name": "Delete cleanup user",
-          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/users/{{userId}}" }
+          "request": {
+            "method": "DELETE",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] },
+            "url": "{{baseUrl}}/api/users/{{userId}}"
+          }
         },
         {
           "name": "Sign out",

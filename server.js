@@ -9,6 +9,7 @@ import {
   QualificationDetails,
   User,
 } from './server/models/index.js'
+import { ensureAdminAccount } from './server/services/admin.bootstrap.js'
 
 const models = [
   Contact,
@@ -40,6 +41,7 @@ async function startServer() {
   const { default: app } = await import('./server/express.js')
   await mongoose.connect(config.mongoUri, { dbName: 'Portfolio' })
   await ensureCollections()
+  await ensureAdminAccount()
   console.info('Connected to MongoDB database Portfolio.')
 
   const server = app.listen(config.port, () => {
