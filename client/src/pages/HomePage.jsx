@@ -128,6 +128,7 @@ function HomePage() {
           </h1>
           <p className={`hero-role${typingComplete ? ' is-visible' : ''}`}>Frontend Developer &amp; Web Application Specialist</p>
           <p className="hero-intro">I build clean, responsive, and accessible web experiences with a focus on thoughtful design, reliable code, and useful digital products.</p>
+          <p className="hero-intro">This portfolio showcases my full-stack web development projects, technical skills, and practical experience with React, Node.js, Express, and MongoDB.</p>
           <div className="hero-actions">
             <Link className="outline-button" to="/contact"><Icon name="mail" size={16} /> Contact me</Link>
             <a className="outline-button" href="https://www.linkedin.com/in/riasat-raihan/" rel="noreferrer" target="_blank"><Icon name="linkedin" size={16} /> LinkedIn</a>
