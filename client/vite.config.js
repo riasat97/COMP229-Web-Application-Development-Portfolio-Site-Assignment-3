@@ -1,10 +1,15 @@
-import { defineConfig } from 'vite'
+import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
+  test: {
+    environment: 'jsdom',
+    setupFiles: './vitest.setup.js',
+    include: ['src/**/*.test.{js,jsx}'],
+  },
   server: {
     proxy: {
-      '/api': 'http://localhost:5000',
-      '/auth': 'http://localhost:5000',
+      '/api': process.env.E2E_API_ORIGIN || 'http://localhost:5000',
+      '/auth': process.env.E2E_API_ORIGIN || 'http://localhost:5000',
     },
   },
 })

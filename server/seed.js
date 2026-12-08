@@ -14,6 +14,10 @@ const owner = {
 }
 
 async function seedPortfolio() {
+  if (config.env === 'production') {
+    throw new Error('Refusing to seed portfolio records in production.')
+  }
+
   validateConfig()
   await mongoose.connect(config.mongoUri, { dbName: 'Portfolio' })
 

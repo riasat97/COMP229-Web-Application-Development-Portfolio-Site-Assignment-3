@@ -47,15 +47,33 @@ function ProjectsPage() {
       </section>
 
       {error && <p className="form-error" role="alert">{error}</p>}
-      {loading && <p className="page-lede" role="status">Loading projects…</p>}
       {!loading && !error && projects.length === 0 && (
         <p className="page-lede">No projects are available yet. Configure MongoDB and run the portfolio seed command.</p>
       )}
 
-      <section className="projects-grid" aria-label="Selected projects">
+      <section aria-busy={loading} className="projects-grid" aria-label="Selected projects">
+        {loading && (
+          <>
+            <p className="projects-loading-status" role="status">Loading projects…</p>
+            <article aria-hidden="true" className="project-card project-card-skeleton">
+              <div className="project-image-link" />
+              <div className="project-card-content">
+                <div className="project-card-topline">
+                  <span className="project-skeleton-line project-skeleton-category" />
+                  <span className="project-skeleton-line project-skeleton-number" />
+                </div>
+                <div className="project-skeleton-line project-skeleton-title" />
+                <div className="project-skeleton-line project-skeleton-description" />
+                <div className="project-card-footer">
+                  <span className="project-skeleton-line project-skeleton-footer" />
+                </div>
+              </div>
+            </article>
+          </>
+        )}
         {projects.map((project, index) => (
           <article className={`project-card project-card-${index + 1}`} key={project._id}>
-            <Link className="project-image-link" to={`/projects/${project.slug}`}>
+            <Link aria-label={`View ${project.title} project details`} className="project-image-link" to={`/projects/${project.slug}`}>
               {project.image && <img src={project.image} alt={`${project.title} project preview`} />}
             </Link>
             <div className="project-card-content">

@@ -13,7 +13,11 @@
     "start": "node server.js",
     "build": "npm run build --workspace client",
     "seed": "node server/seed.js",
-    "test": "node --test",
+    "test": "npm run test:server && npm run test:client",
+    "test:server": "node --test",
+    "test:client": "npm run test --workspace client",
+    "test:e2e": "node scripts/run-cypress.js",
+    "test:e2e:open": "node scripts/run-cypress.js --open",
     "check": "node --check server.js"
   },
   "dependencies": {
@@ -23,9 +27,10 @@
     "express-jwt": "^8.5.1",
     "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.18.2"
+    "mongoose": "~8.24.10"
   },
   "devDependencies": {
-    "concurrently": "^9.2.1"
+    "concurrently": "^9.2.1",
+    "cypress": "^15.21.2"
   }
 }

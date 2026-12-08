@@ -1,102 +1,93 @@
-# COMP229 Assignment 3 — Full-Stack Portfolio
+# COMP229 Assignment 4 — Portfolio Application
 
-This project uses the Week 6 MERN starter structure with the React portfolio from Assignment 1. It integrates the portfolio frontend and backend, supports JWT authentication and user roles, and provides administrator CRUD screens. Required assignment fields remain the core database records; presentation fields are stored in related collections in the same `Portfolio` database.
+## Overview
 
-## Database collections
+A full-stack portfolio application built on the existing COMP229 portfolio. The React client and Express API work together with MongoDB; MongoDB Atlas is the planned cloud database. The application is production-ready locally, but it has **not** been deployed.
 
-| Collection | Assignment core fields | Related data / extensions |
-| --- | --- | --- |
-| `contacts` | `firstname`, `lastname`, `email` | `contactdetails`: phone and message, linked by `contact` |
-| `projects` | `title`, `firstname`, `lastname`, `email`, `completion`, `description` | `projectdetails`: slug, image gallery, technologies, links, case-study content, linked by `project` |
-| `qualifications` | `title`, `firstname`, `lastname`, `email`, `completion`, `description` | `qualificationdetails`: date label, institution, and icon, linked by `qualification` |
-| `users` | `name`, `email`, password credential, `created`, `updated`, `role` (`user` or `admin`) | Public signup always assigns `user`; passwords are salted `scrypt` hashes, never plaintext |
+## Technology
 
-The server creates these collections when it connects. `npm run seed` adds the current portfolio project and education content to their core and related collections. Seeding can be repeated to update those records.
+- React, React Router, and Vite
+- Node.js and Express 5
+- MongoDB with Mongoose
+- JWT authentication using HTTP-only cookies
+- Node.js test runner, Vitest, React Testing Library, and Cypress
 
-## Run locally
+## Features
 
-Requirements: Node.js 20.19+ or 22.12+, npm, and MongoDB local or Atlas.
+- Public Home, About, Projects, project-detail, Education, Services, and Contact pages.
+- User registration and sign-in; the server assigns new accounts the `user` role.
+- Role-protected Admin dashboard. Admins can create, view, update, and delete Contacts, Projects, and Qualifications; API authorization enforces these permissions.
+- Public contact submissions saved to MongoDB.
+- Related detail collections for portfolio presentation fields alongside the assignment's core records.
 
-1. Copy `.env.example` to `.env`.
-2. Set `MONGODB_URI` to your private MongoDB connection string. The application uses the `Portfolio` database. A local MongoDB default is shown in `.env.example`.
-3. Set `JWT_SECRET` to a random secret of at least 32 characters. Configure a private bootstrap administrator using `ADMIN_NAME`, `ADMIN_EMAIL`, and a unique `ADMIN_PASSWORD` of at least 12 characters.
-4. From this folder, install and start the application:
+## Local setup
 
-   ```powershell
-   npm install
-   npm run seed
+Requirements: Node.js 20.19+ or 22.12+, npm, and MongoDB.
+
+1. Install dependencies from the repository root:
+
+   ```sh
+   npm ci
+   ```
+
+2. Copy `.env.example` to `.env` and configure these variable **names** privately:
+
+   ```text
+   NODE_ENV
+   PORT
+   MONGODB_URI
+   JWT_SECRET
+   ADMIN_NAME
+   ADMIN_EMAIL
+   ADMIN_PASSWORD
+   ```
+
+   Do not commit `.env` or share its values. The application uses the `Portfolio` database. `npm run seed` is optional for local development and must not be run against production.
+
+3. Start the development client and API:
+
+   ```sh
    npm run dev
    ```
 
-The React client is served by Vite (normally `http://localhost:5173`) and proxies `/api` and `/auth` requests to the Express API on port `5000`. The root endpoint is `http://localhost:5000/`. To build the client, run `npm run build`.
+The client uses Vite and proxies `/api` and `/auth` to Express. In production, Express serves the built React app and API from one origin. Build before starting the production server, and set `NODE_ENV` to production:
 
-The server creates or updates the configured administrator account at startup. Sign in at `/signin` with the `ADMIN_EMAIL` and `ADMIN_PASSWORD` from your local `.env`; administrators are directed to `/admin`. The configured administrator password is re-applied at server startup, so change it in `.env` to rotate it.
-
-Never commit `.env` or include it in the submission ZIP. `.env.example` contains placeholders only.
-
-## REST API
-
-The core API routes implement list, read-by-ID, create, update, delete-by-ID, and delete-all operations. Single-record operations use JSON request/response bodies.
-
-| Resource | Collection route | Single-record route |
-| --- | --- | --- |
-| Contacts | `/api/contacts` | `/api/contacts/:id` |
-| Projects | `/api/projects` | `/api/projects/:id` |
-| Qualifications / education | `/api/qualifications` | `/api/qualifications/:id` |
-| Users | `/api/users` | `/api/users/:userId` |
-
-Use `GET`, `POST`, and `DELETE` on each collection route; use `GET`, `PUT`, and `DELETE` on each single-record route. Project case studies can also be fetched from `/api/projects/slug/:slug`. Responses include related client details under `details`.
-
-Contact submissions accept core fields plus `details.phone` and `details.message`. The public contact form submits to `POST /api/contacts/message`; this intake endpoint creates a contact but does not grant access to manage contacts. Project and qualification create/update requests may include their related fields under `details`.
-
-### Roles and authorization
-
-- Sign-up through `POST /auth/signup` or `POST /api/users`; the server always assigns the `user` role and ignores client-supplied roles.
-- Sign in with `POST /auth/signin`; the server sets an HTTP-only JWT cookie and returns a user summary including the role. `GET /auth/me` restores the current session, and `POST /auth/signout` clears the cookie.
-- Signed-in users can read portfolio content. Only a signed-in `admin` can create, update, or delete contacts, projects, and qualifications. The API checks the role on every write request; hiding buttons in the client is not the security boundary.
-- A regular user's attempt to write portfolio content returns `403 Forbidden`. Missing/invalid JWTs return `401 Unauthorized`.
-- Bootstrap admin credentials are private environment configuration. Passwords are salted `scrypt` hashes in MongoDB; never commit or share the `.env` file.
-
-### Client routes
-
-- `/signup` and `/signin` provide controlled React account forms.
-- `/projects` and `/education` display API-backed portfolio content to visitors.
-- `/admin` is restricted to administrators and provides create, edit, and delete forms for contacts, projects, and qualifications.
-- The public Contact page uses React state, reports request errors, and stores submissions in MongoDB without exposing the administrator CRUD route.
-
-### Authentication
-
-- `POST /auth/signup` or `POST /api/users` registers a regular user. Send `name`, `email`, and `password` (at least 8 characters).
-- `POST /auth/signin` accepts `email` and `password`; the response includes a one-hour JWT and sets an HTTP-only cookie.
-- `GET /auth/me` returns the signed-in user and role, or JSON `null` when no session exists.
-- `GET /auth/signout` or `POST /auth/signout` clears the cookie. A bearer token remains valid until its one-hour expiry.
-- `GET /api/users` requires a JWT. `GET /api/users/:userId` requires a JWT and is limited to the signed-in user. Updating/deleting user accounts requires the Admin role.
-- All contact, project, and qualification write routes require a JWT and the `admin` role. Their read routes remain available to visitors.
-- Send the JWT as `Authorization: Bearer <token>` when testing with Postman. User-list deletion additionally requires `x-confirm-delete-all: true`.
-
-Example user registration:
-
-```json
-{
-  "name": "Portfolio Student",
-  "email": "student@example.com",
-  "password": "replace-with-a-long-password"
-}
+```sh
+npm run build
+npm start
 ```
 
-The Postman collection in `requests/Portfolio API.postman_collection.json` includes CRUD and authentication calls. Set `baseUrl` to `http://localhost:5000`. Set the `adminEmail` and `adminPassword` variables privately in Postman from your local `.env` before running the Admin CRUD requests; never export those values with the collection. IDs and JWTs are saved to the collection during tests. Collection-level delete-all requests are disabled by default because they erase data. Only enable them when testing against a disposable database.
+## Tests and performance
 
-## Assignment submission checklist
+Latest verified local results:
 
-- [ ] Export the completed project as a `.zip` archive (not `.rar`); include this README, `client`, `server`, `config`, `.env.example`, package manifests, and lockfile.
-- [ ] Exclude `.env`, credentials, `node_modules`, and generated `client/dist`.
-- [ ] Add the GitHub repository link to the submission.
-- [ ] Create a Word document with screenshots showing:
-  - [ ] MongoDB `Portfolio` database and required `contacts`, `projects`, `qualifications`, and `users` collections.
-  - [ ] The API/server running in the browser or terminal.
-  - [ ] The successful MongoDB connection in the server console.
-  - [ ] Postman/Thunder Client tests for each resource’s CRUD endpoints.
-  - [ ] User and Admin sign-in, sign-up, role-specific route access, denied User write attempts, and successful Admin CRUD.
-  - [ ] Admin dashboard forms for contacts, projects, and qualifications, plus the public contact submission.
-- [ ] Verify `npm install`, `npm test`, `npm run build`, User/Admin permissions, the seeded client pages, and all Admin CRUD forms against your configured MongoDB before archiving.
-- [ ] Keep the existing Assignment 1 live site unchanged for now; deployment can be planned after the assignment submission is complete.
+- `npm test` — 10 backend tests and 6 React unit tests passed.
+- `npm run test:e2e` — 7 Cypress end-to-end tests passed.
+- `npm run build` — production build succeeded.
+- `npm audit --no-fund` — 0 vulnerabilities.
+
+The Cypress runner starts a temporary MongoDB instance in a unique temporary directory and uses disposable credentials. It does not read the project's `.env`, seed the portfolio database, or delete existing portfolio data. It requires a local `mongod` executable. Cypress screenshots and videos are generated locally and excluded from Git.
+
+Five production-build pages (Home, Projects, Education, Contact, and Admin) each scored **100 Performance and 100 Accessibility** in local desktop Lighthouse testing. The Projects page's CLS improved from **0.1006 to 0**. Detailed Lighthouse reports and screenshots are retained locally in `Phase3_Performance/`; generated screenshots are excluded from Git.
+
+## Render deployment plan
+
+The planned architecture is one Render Web Service serving the React/Vite build and Express API, connected to MongoDB Atlas. The verified service commands are:
+
+```sh
+npm ci && npm run build
+npm start
+```
+
+Configure the required environment variables privately in Render. The service uses Render's `PORT`, production HTTPS cookies, and `/api/health` for its health endpoint. Seeding is blocked in production; normal startup does not overwrite existing portfolio records or an existing Admin account.
+
+- **Deployed URL:** PENDING — no cloud deployment has happened.
+- **CI/CD demonstration:** PENDING — complete after the initial deployment in a separate branch, then merge and verify the live update.
+- **Cypress Studio AI evidence:** PENDING — no AI-assisted Studio recording has been performed.
+
+## Assignment 4 deliverables
+
+- React unit-test and Cypress E2E source, configurations, and verified local results.
+- Before/after Lighthouse evidence and documented performance improvements.
+- Production-ready single-origin hosting configuration and deployment instructions; live deployment evidence remains pending.
+- CI/CD branch, merge, live-update verification, and screenshots remain pending until deployment and the demonstration are completed.

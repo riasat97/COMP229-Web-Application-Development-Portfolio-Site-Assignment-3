@@ -167,7 +167,7 @@ function HomePage() {
           {projectsError && <p className="form-error" role="alert">{projectsError}</p>}
           {projects.slice(0, 4).map((project) => (
             <article className="home-project-card" key={project.slug}>
-              <Link className="home-project-image" to={`/projects/${project.slug}`}>
+              <Link aria-label={`View ${project.title} project details`} className="home-project-image" to={`/projects/${project.slug}`}>
                 {project.image && <img src={project.image} alt={`${project.title} project preview`} loading="lazy" />}
               </Link>
               <div>

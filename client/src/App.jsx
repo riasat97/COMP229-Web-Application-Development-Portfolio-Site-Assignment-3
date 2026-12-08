@@ -1,19 +1,20 @@
+import { lazy, Suspense, useEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
-import { useEffect } from 'react'
 import { AuthProvider } from './auth/AuthContext'
 import { RequireAdmin } from './components/RouteAccess'
 import SiteHeader from './components/SiteHeader'
 import SiteFooter from './components/SiteFooter'
-import AdminPage from './pages/AdminPage'
-import AboutPage from './pages/AboutPage'
-import ContactPage from './pages/ContactPage'
-import EducationPage from './pages/EducationPage'
-import HomePage from './pages/HomePage'
-import ProjectDetailPage from './pages/ProjectDetailPage'
-import ProjectsPage from './pages/ProjectsPage'
-import ServicesPage from './pages/ServicesPage'
-import SignInPage from './pages/SignInPage'
-import SignUpPage from './pages/SignUpPage'
+
+const AdminPage = lazy(() => import('./pages/AdminPage'))
+const AboutPage = lazy(() => import('./pages/AboutPage'))
+const ContactPage = lazy(() => import('./pages/ContactPage'))
+const EducationPage = lazy(() => import('./pages/EducationPage'))
+const HomePage = lazy(() => import('./pages/HomePage'))
+const ProjectDetailPage = lazy(() => import('./pages/ProjectDetailPage'))
+const ProjectsPage = lazy(() => import('./pages/ProjectsPage'))
+const ServicesPage = lazy(() => import('./pages/ServicesPage'))
+const SignInPage = lazy(() => import('./pages/SignInPage'))
+const SignUpPage = lazy(() => import('./pages/SignUpPage'))
 
 const navigationItems = [
   { label: 'Home', path: '/' },
@@ -40,18 +41,20 @@ function PortfolioApp() {
     <div className="site-shell">
       <ScrollToTop />
       <SiteHeader navigationItems={navigationItems} />
-      <Routes>
-        <Route element={<HomePage />} path="/" />
-        <Route element={<AboutPage />} path="/about" />
-        <Route element={<ProjectsPage />} path="/projects" />
-        <Route element={<ProjectDetailPage />} path="/projects/:slug" />
-        <Route element={<EducationPage />} path="/education" />
-        <Route element={<ServicesPage />} path="/services" />
-        <Route element={<ContactPage />} path="/contact" />
-        <Route element={<SignInPage />} path="/signin" />
-        <Route element={<SignUpPage />} path="/signup" />
-        <Route element={<RequireAdmin><AdminPage /></RequireAdmin>} path="/admin" />
-      </Routes>
+      <Suspense fallback={<main className="page-placeholder" role="status">Loading page…</main>}>
+        <Routes>
+          <Route element={<HomePage />} path="/" />
+          <Route element={<AboutPage />} path="/about" />
+          <Route element={<ProjectsPage />} path="/projects" />
+          <Route element={<ProjectDetailPage />} path="/projects/:slug" />
+          <Route element={<EducationPage />} path="/education" />
+          <Route element={<ServicesPage />} path="/services" />
+          <Route element={<ContactPage />} path="/contact" />
+          <Route element={<SignInPage />} path="/signin" />
+          <Route element={<SignUpPage />} path="/signup" />
+          <Route element={<RequireAdmin><AdminPage /></RequireAdmin>} path="/admin" />
+        </Routes>
+      </Suspense>
       <SiteFooter />
     </div>
   )
