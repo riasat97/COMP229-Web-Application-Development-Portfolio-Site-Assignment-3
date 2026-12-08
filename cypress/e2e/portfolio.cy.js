@@ -53,6 +53,7 @@ describe('Portfolio end-to-end workflows', () => {
     cy.contains('nav a', 'Home').click()
     cy.location('pathname').should('eq', '/')
     cy.contains('h1', 'Riasat Raihan Noor').should('be.visible')
+    cy.contains('This portfolio showcases my full-stack web development projects, technical skills, and practical experience with React, Node.js, Express, and MongoDB.').should('be.visible')
     cy.screenshot('03-home-navigation')
   })
 
