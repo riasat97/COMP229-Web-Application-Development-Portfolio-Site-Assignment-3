@@ -1,8 +1,8 @@
-# COMP229 Assignment 4 — Portfolio Application
+# COMP229 Assignment 4 — Portfolio Application (Final Release)
 
 ## Overview
 
-A full-stack portfolio application built on the existing COMP229 portfolio. The React client and Express API work together with MongoDB; MongoDB Atlas is the planned cloud database. The application is production-ready locally, but it has **not** been deployed.
+A completed full-stack portfolio application built on the existing COMP229 portfolio. The React/Vite frontend and Node.js/Express backend use MongoDB Atlas for the deployed cloud database. Assignment 4 testing, performance optimization, deployment, and CI/CD demonstration are complete.
 
 ## Technology
 
@@ -22,7 +22,7 @@ A full-stack portfolio application built on the existing COMP229 portfolio. The 
 
 ## Local setup
 
-Requirements: Node.js 20.19+ or 22.12+, npm, and MongoDB.
+Requirements: Node.js 20.19+ or 22.12+, npm, and MongoDB for local development. The deployed application uses MongoDB Atlas.
 
 1. Install dependencies from the repository root:
 
@@ -42,7 +42,7 @@ Requirements: Node.js 20.19+ or 22.12+, npm, and MongoDB.
    ADMIN_PASSWORD
    ```
 
-   Do not commit `.env` or share its values. The application uses the `Portfolio` database. `npm run seed` is optional for local development and must not be run against production.
+   Do not commit `.env` or share its values. The local example uses the `Portfolio` database. `npm run seed` is optional for local development only and must not be run against production.
 
 3. Start the development client and API:
 
@@ -57,37 +57,40 @@ npm run build
 npm start
 ```
 
-## Tests and performance
+## Testing and performance
 
-Latest verified local results:
-
-- `npm test` — 10 backend tests and 6 React unit tests passed.
-- `npm run test:e2e` — 7 Cypress end-to-end tests passed.
+- `npm test` — all 16 unit tests passed (10 backend and 6 React).
+- `npm run test:e2e` — all 7 Cypress end-to-end tests passed, including public navigation, authorization, and CRUD workflows.
 - `npm run build` — production build succeeded.
-- `npm audit --no-fund` — 0 vulnerabilities.
+- `npm audit --no-fund` — zero vulnerabilities were reported during verification.
 
-The Cypress runner starts a temporary MongoDB instance in a unique temporary directory and uses disposable credentials. It does not read the project's `.env`, seed the portfolio database, or delete existing portfolio data. It requires a local `mongod` executable. Cypress screenshots and videos are generated locally and excluded from Git.
+The Cypress runner uses an isolated, disposable MongoDB instance and test credentials. It does not read `.env`, seed the portfolio database, or delete existing portfolio data, and requires a local `mongod` executable. Cypress screenshots and a video recording were generated. The Cypress Studio navigation test was completed with manual assertions; AI-generated assertions are not claimed.
 
-Five production-build pages (Home, Projects, Education, Contact, and Admin) each scored **100 Performance and 100 Accessibility** in local desktop Lighthouse testing. The Projects page's CLS improved from **0.1006 to 0**. Detailed Lighthouse reports and screenshots are retained locally in `Phase3_Performance/`; generated screenshots are excluded from Git.
+Production desktop Lighthouse audits for Home, Projects, Education, Contact, and Admin each scored **100 Performance and 100 Accessibility**. Projects CLS improved from **0.1006 to 0** in the measured test. Lighthouse reports and screenshots were captured as Assignment 4 evidence.
 
-## Render deployment plan
+## Production deployment
 
-The planned architecture is one Render Web Service serving the React/Vite build and Express API, connected to MongoDB Atlas. The verified service commands are:
+The application is deployed on Render Free as one Web Service serving the React/Vite build and Express API, connected to MongoDB Atlas. The service commands are:
 
 ```sh
 npm ci && npm run build
 npm start
 ```
 
-Configure the required environment variables privately in Render. The service uses Render's `PORT`, production HTTPS cookies, and `/api/health` for its health endpoint. Seeding is blocked in production; normal startup does not overwrite existing portfolio records or an existing Admin account.
+Configure environment-variable names and values privately in Render. The service uses Render's `PORT`, production HTTPS cookies, and `/api/health` as its health endpoint. Seeding is blocked in production; normal startup does not overwrite existing portfolio records or an existing Admin account.
 
-- **Deployed URL:** PENDING — no cloud deployment has happened.
-- **CI/CD demonstration:** PENDING — complete after the initial deployment in a separate branch, then merge and verify the live update.
-- **Cypress Studio AI evidence:** PENDING — no AI-assisted Studio recording has been performed.
+- **Live website:** [https://riasatraihan.onrender.com](https://riasatraihan.onrender.com)
+- **GitHub repository:** [COMP229-Web-Application-Development-Portfolio-Site-Assignment-3](https://github.com/riasat97/COMP229-Web-Application-Development-Portfolio-Site-Assignment-3)
+
+Render Free may put the service to sleep after inactivity, so the first request after a quiet period can have a cold start and take longer to respond.
+
+## CI/CD demonstration
+
+The CI/CD demonstration is complete. The homepage update was developed on the `assignment4-cicd-demo` branch, reviewed and merged into `main` through [GitHub PR #1](https://github.com/riasat97/COMP229-Web-Application-Development-Portfolio-Site-Assignment-3/pull/1), and triggered an automatic Render deployment. Before-and-after homepage screenshots were captured.
 
 ## Assignment 4 deliverables
 
-- React unit-test and Cypress E2E source, configurations, and verified local results.
-- Before/after Lighthouse evidence and documented performance improvements.
-- Production-ready single-origin hosting configuration and deployment instructions; live deployment evidence remains pending.
-- CI/CD branch, merge, live-update verification, and screenshots remain pending until deployment and the demonstration are completed.
+- React unit tests and Cypress E2E tests with recorded results, screenshots, and video.
+- Before-and-after Lighthouse results documenting the measured performance and accessibility improvements.
+- Live Render deployment backed by MongoDB Atlas.
+- Completed CI/CD branch, pull request, merge to `main`, automatic deployment, and before/after homepage evidence.
